@@ -1,5 +1,5 @@
 /** Algoritmo módulo 10 oficial para validar una cédula ecuatoriana de 10 dígitos. */
-export function cedulaValida(cedula) {
+function cedulaValida(cedula) {
     if (typeof cedula !== 'string' || !/^\d{10}$/.test(cedula)) {
         return false;
     }
@@ -27,3 +27,5 @@ export function cedulaValida(cedula) {
     const digitoVerificador = decenaSuperior - suma === 10 ? 0 : decenaSuperior - suma;
     return digitoVerificador === digitos[9];
 }
+
+module.exports = { cedulaValida };

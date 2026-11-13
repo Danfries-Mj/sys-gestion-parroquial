@@ -2,11 +2,13 @@
     "name": "api-productos-postgresql",
     "version": "1.0.0",
     "description": "API REST con Express, separación de responsabilidades y PostgreSQL",
-    "main": "src/app.js",
-    "type": "module",
+    "main": "index.js",
     "scripts": {
-        "dev": "nodemon src/app.js",
-        "start": "node src/app.js"
+        "dev": "nodemon index.js",
+        "start": "node index.js",
+        "db:show": "typeorm migration:show -d ./src/infrastructure/database/typeorm-data-source.js",
+        "db:run": "typeorm migration:run -d ./src/infrastructure/database/typeorm-data-source.js",
+        "test": "node --test test/*.test.js"
     },
     "dependencies": {
         "bcryptjs": "^2.4.3",
@@ -16,7 +18,8 @@
         "jsonwebtoken": "^9.0.0",
         "nodemailer": "^9.0.3",
         "pdfkit": "^0.19.1",
-        "pg": "^8.22.0"
+        "pg": "^8.22.0",
+        "typeorm": "0.3.28"
     },
     "devDependencies": {
         "nodemon": "^3.1.14"

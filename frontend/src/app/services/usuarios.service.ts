@@ -21,6 +21,7 @@ export interface PerfilUsuario {
   telefono?: string;
   correo: string;
   contrasena?: string;
+  contrasenaActual?: string;
 }
 
 @Injectable({ providedIn: 'root' })

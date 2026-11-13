@@ -1,70 +1,102 @@
-import 'dotenv/config';
-import express from 'express';
-import cors from 'cors';
-import authRoutes from './routes/auth.routes.js';
-import personasRoutes from './routes/personas.routes.js';
-import usuariosRoutes from './routes/usuarios.routes.js';
-import capillasRoutes from './routes/capillas.routes.js';
-import eucaristiasRoutes from './routes/eucaristias.routes.js';
-import eventosRoutes from './routes/eventos.routes.js';
-import actasRoutes from './routes/actas.routes.js';
-import inscripcionesCatequesisRoutes from './routes/inscripcionesCatequesis.routes.js';
-import inscritosCatequesisRoutes from './routes/inscritosCatequesis.routes.js';
-import historialInscritoRoutes from './routes/historialInscrito.routes.js';
-import fondosRoutes from './routes/fondos.routes.js';
-import movimientosFinancierosRoutes from './routes/movimientosFinancieros.routes.js';
-import cierresMesRoutes from './routes/cierresMes.routes.js';
-import donacionesRoutes from './routes/donaciones.routes.js';
-import solicitudesSacramentoRoutes from './routes/solicitudesSacramento.routes.js';
-import beneficiariosSolicitudRoutes from './routes/beneficiariosSolicitud.routes.js';
-import intencionesMisaRoutes from './routes/intencionesMisa.routes.js';
-import certificadosRoutes from './routes/certificados.routes.js';
-import documentosRoutes from './routes/documentos.routes.js';
-import comunicadosRoutes, { comunicadosAdminRoutes } from './routes/comunicados.routes.js';
-import notificacionesRoutes from './routes/notificaciones.routes.js';
-import auditoriaRoutes from './routes/auditoria.routes.js';
-import estadisticasRoutes from './routes/estadisticas.routes.js';
-import { verificarConexion } from './database/connection.js';
+const express = require('express');
+const cors = require('cors');
+const { createContainer } = require('./main/container');
+const createUsuarioRoutes = require('./presentation/routes/usuario.routes');
+const createAuthRoutes = require('./presentation/routes/auth.routes');
+const createCapillaRoutes = require('./presentation/routes/capilla.routes');
+const createPersonaRoutes = require('./presentation/routes/persona.routes');
+const createEucaristiaRoutes = require('./presentation/routes/eucaristia.routes');
+const createEventoRoutes = require('./presentation/routes/evento.routes');
+const createIntencionMisaRoutes = require('./presentation/routes/intencion-misa.routes');
+const createInscripcionCatequesisRoutes = require('./presentation/routes/inscripcion-catequesis.routes');
+const createInscritoCatequesisRoutes = require('./presentation/routes/inscrito-catequesis.routes');
+const createHistorialInscritoRoutes = require('./presentation/routes/historial-inscrito.routes');
+const createSolicitudSacramentoRoutes = require('./presentation/routes/solicitud-sacramento.routes');
+const createBeneficiarioSolicitudRoutes = require('./presentation/routes/beneficiario-solicitud.routes');
+const createCertificadoRoutes = require('./presentation/routes/certificado.routes');
+const createDocumentoRoutes = require('./presentation/routes/documento.routes');
+const createFondoRoutes = require('./presentation/routes/fondo.routes');
+const createMovimientoFinancieroRoutes = require('./presentation/routes/movimiento-financiero.routes');
+const createCierreMesRoutes = require('./presentation/routes/cierre-mes.routes');
+const createDonacionRoutes = require('./presentation/routes/donacion.routes');
+const { createComunicadoRoutes, createComunicadoAdminRoutes } = require('./presentation/routes/comunicado.routes');
+const createNotificacionRoutes = require('./presentation/routes/notificacion.routes');
+const createActaRoutes = require('./presentation/routes/acta.routes');
+const createAuditoriaRoutes = require('./presentation/routes/auditoria.routes');
+const createEstadisticasRoutes = require('./presentation/routes/estadisticas.routes');
+const errorHandler = require('./presentation/middlewares/error-handler');
+const contractErrorHandler = require('./presentation/middlewares/contract-error-handler');
+const requestTrace = require('./presentation/http/middleware/request-trace');
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+function createApp(dataSource) {
+    const app = express();
 
-app.use(cors());
-app.use(express.json({ limit: '10mb' }));
+    const {
+        usuarioController,
+        authController,
+        capillaController,
+        personaController,
+        eucaristiaController,
+        eventoController,
+        intencionMisaController,
+        inscripcionCatequesisController,
+        inscritoCatequesisController,
+        historialInscritoController,
+        solicitudSacramentoController,
+        beneficiarioSolicitudController,
+        certificadoController,
+        documentoController,
+        fondoController,
+        movimientoFinancieroController,
+        cierreMesController,
+        donacionController,
+        comunicadoController,
+        notificacionController,
+        actaController,
+        auditoriaController,
+        estadisticasController
+    } = createContainer(dataSource);
 
-app.get('/', (req, res) => {
-    res.json({
-        mensaje: 'API REST del Sistema de Gestión Parroquial - Parroquia Nuestra Señora de Guadalupe',
-        arquitectura: 'routes, controllers, services, repositories, database'
+    app.use(requestTrace);
+    app.use(cors());
+    app.use(express.json({ limit: '10mb' }));
+
+    app.get('/', (req, res) => {
+        res.json({
+            mensaje: 'API REST del Sistema de Gestión Parroquial - Parroquia Nuestra Señora de Guadalupe',
+            arquitectura: 'hexagonal: domain, application, infrastructure, presentation'
+        });
     });
-});
 
-app.use('/api/auth', authRoutes);
-app.use('/api/personas', personasRoutes);
-app.use('/api/usuarios', usuariosRoutes);
-app.use('/api/capillas', capillasRoutes);
-app.use('/api/eucaristias', eucaristiasRoutes);
-app.use('/api/eventos', eventosRoutes);
-app.use('/api/actas', actasRoutes);
-app.use('/api/inscripciones-catequesis', inscripcionesCatequesisRoutes);
-app.use('/api/inscritos-catequesis', inscritosCatequesisRoutes);
-app.use('/api/historial-inscrito', historialInscritoRoutes);
-app.use('/api/fondos', fondosRoutes);
-app.use('/api/movimientos-financieros', movimientosFinancierosRoutes);
-app.use('/api/cierres-mes', cierresMesRoutes);
-app.use('/api/donaciones', donacionesRoutes);
-app.use('/api/solicitudes-sacramento', solicitudesSacramentoRoutes);
-app.use('/api/beneficiarios-solicitud', beneficiariosSolicitudRoutes);
-app.use('/api/intenciones-misa', intencionesMisaRoutes);
-app.use('/api/certificados', certificadosRoutes);
-app.use('/api/documentos', documentosRoutes);
-app.use('/api/comunicados', comunicadosRoutes);
-app.use('/api/admin/comunicados', comunicadosAdminRoutes);
-app.use('/api/notificaciones', notificacionesRoutes);
-app.use('/api/auditoria', auditoriaRoutes);
-app.use('/api/estadisticas', estadisticasRoutes);
+    app.use('/api/auth', createAuthRoutes(authController));
+    app.use('/api/personas', createPersonaRoutes(personaController));
+    app.use('/api/usuarios', createUsuarioRoutes(usuarioController));
+    app.use('/api/capillas', createCapillaRoutes(capillaController));
+    app.use('/api/eucaristias', createEucaristiaRoutes(eucaristiaController));
+    app.use('/api/eventos', createEventoRoutes(eventoController));
+    app.use('/api/actas', createActaRoutes(actaController));
+    app.use('/api/inscripciones-catequesis', createInscripcionCatequesisRoutes(inscripcionCatequesisController));
+    app.use('/api/inscritos-catequesis', createInscritoCatequesisRoutes(inscritoCatequesisController));
+    app.use('/api/historial-inscrito', createHistorialInscritoRoutes(historialInscritoController));
+    app.use('/api/fondos', createFondoRoutes(fondoController));
+    app.use('/api/movimientos-financieros', createMovimientoFinancieroRoutes(movimientoFinancieroController));
+    app.use('/api/cierres-mes', createCierreMesRoutes(cierreMesController));
+    app.use('/api/donaciones', createDonacionRoutes(donacionController));
+    app.use('/api/solicitudes-sacramento', createSolicitudSacramentoRoutes(solicitudSacramentoController));
+    app.use('/api/beneficiarios-solicitud', createBeneficiarioSolicitudRoutes(beneficiarioSolicitudController));
+    app.use('/api/intenciones-misa', createIntencionMisaRoutes(intencionMisaController));
+    app.use('/api/certificados', createCertificadoRoutes(certificadoController));
+    app.use('/api/documentos', createDocumentoRoutes(documentoController));
+    app.use('/api/comunicados', createComunicadoRoutes(comunicadoController));
+    app.use('/api/admin/comunicados', createComunicadoAdminRoutes(comunicadoController));
+    app.use('/api/notificaciones', createNotificacionRoutes(notificacionController));
+    app.use('/api/auditoria', createAuditoriaRoutes(auditoriaController));
+    app.use('/api/estadisticas', createEstadisticasRoutes(estadisticasController));
 
-app.listen(PORT, async() => {
-    console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
-    await verificarConexion();
-});
+    app.use(contractErrorHandler);
+    app.use(errorHandler);
+
+    return app;
+}
+
+module.exports = { createApp };

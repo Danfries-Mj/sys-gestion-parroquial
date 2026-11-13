@@ -7,8 +7,8 @@ import { FormAlertComponent } from '../../components/form-alert/form-alert';
 import { soloTextoValidator, nombresValidator, apellidosValidator, telefonoEcuadorValidator, passwordSeguraValidator, mensajeDeError } from '../../shared/utils/validaciones';
 import { mensajesTemporales } from '../../shared/utils/mensajes-temporales';
 /**
- * El backend no soporta verificar la contraseña actual (PerfilUsuario no tiene ese campo),
- * así que solo se puede exigir del lado del cliente como paso previo a cambiar la contraseña.
+ * Para cambiar la contraseña se exige la contraseña actual; se envía al backend,
+ * que la verifica contra la guardada antes de aceptar la nueva.
  */
 function cambioContrasenaValidator() {
   return (group: AbstractControl): ValidationErrors | null => {
@@ -125,7 +125,7 @@ export class MiPerfilComponent implements OnInit {
       return;
     }
 
-    const { nombres, apellidos, email, telefono, nuevaContrasena } = this.form.getRawValue();
+    const { nombres, apellidos, email, telefono, contrasenaActual, nuevaContrasena } = this.form.getRawValue();
 
     this.guardando.set(true);
     this.usuariosService.editarPerfil(u.id_usuario, {
@@ -133,7 +133,8 @@ export class MiPerfilComponent implements OnInit {
       apellidos: apellidos!,
       telefono: telefono!,
       correo: email!,
-      contrasena: nuevaContrasena || undefined
+      contrasena: nuevaContrasena || undefined,
+      contrasenaActual: nuevaContrasena ? contrasenaActual || undefined : undefined
     }).subscribe({
       next: () => {
         this.guardando.set(false);
